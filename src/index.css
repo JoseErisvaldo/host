@@ -1,0 +1,96 @@
+:root {
+  font-family: "Sora", "Segoe UI", sans-serif;
+  color: #11230f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 80% 0%, #fff4da 0%, transparent 35%),
+    radial-gradient(circle at 0% 100%, #d8f9ea 0%, transparent 38%), #f4f7f1;
+}
+
+#root {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.shell {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
+
+.hero {
+  border: 1px solid #bed4be;
+  border-radius: 18px;
+  padding: 22px;
+  background: linear-gradient(140deg, #f7fff6, #f3fff8 50%, #f8f4ff);
+}
+
+.kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #24593f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(1.7rem, 4vw, 2.7rem);
+}
+
+.hero p {
+  margin: 0;
+  max-width: 72ch;
+  color: #355441;
+}
+
+.tabs {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tabs button {
+  border-radius: 999px;
+  border: 1px solid #78a184;
+  background: #eff8ef;
+  color: #1b4130;
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.tabs button.is-active {
+  background: #1b6940;
+  color: #f7fff8;
+  border-color: #1b6940;
+}
+
+.panel {
+  border-radius: 18px;
+  border: 1px solid #bed4be;
+  background: #ffffff;
+  padding: 20px;
+}
+
+@media (max-width: 768px) {
+  #root {
+    padding: 14px;
+  }
+
+  .hero,
+  .panel {
+    padding: 16px;
+  }
+}
