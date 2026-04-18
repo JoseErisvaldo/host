@@ -15,6 +15,14 @@ export const REMOTE_DEFINITIONS = [
     envKey: "VITE_REMOTE_ACESSO_URL",
     localBaseUrl: "http://localhost:5172",
   },
+  {
+    key: "financeiro",
+    label: "Sistema financeiro",
+    route: "/financeiro",
+    federationKey: "mfeFinanceiro",
+    envKey: "VITE_REMOTE_FINANCEIRO_URL",
+    localBaseUrl: "http://localhost:5173",
+  },
 ];
 
 export const DEFAULT_SYSTEM = REMOTE_DEFINITIONS[0];

@@ -67,6 +67,7 @@ class RemoteErrorBoundary extends Component {
 const REMOTE_LOADERS_BY_KEY = {
   onboard: () => import("mfeOnboard/App"),
   acesso: () => import("mfeAcesso/App"),
+  financeiro: () => import("mfeFinanceiro/App"),
 };
 
 const COMPONENT_BY_SYSTEM = Object.fromEntries(
