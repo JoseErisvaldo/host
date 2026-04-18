@@ -35,12 +35,21 @@ class RemoteErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
+      const onboardUrl =
+        import.meta.env.VITE_REMOTE_ONBOARD_URL ||
+        "http://localhost:5171/assets/remoteEntry.js";
+      const acessoUrl =
+        import.meta.env.VITE_REMOTE_ACESSO_URL ||
+        "http://localhost:5172/assets/remoteEntry.js";
+
       return (
         <div>
-          <p>
-            Falha ao carregar microfrontend remoto. Verifique se os servicos nas
-            portas 4171 e 4172 estao ativos.
-          </p>
+          <p>Falha ao carregar microfrontend remoto.</p>
+          <p>Verifique se estas URLs respondem 200 com JavaScript:</p>
+          <ul>
+            <li>{onboardUrl}</li>
+            <li>{acessoUrl}</li>
+          </ul>
           <button type="button" onClick={() => window.location.reload()}>
             Recarregar pagina
           </button>
