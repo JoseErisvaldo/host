@@ -129,12 +129,17 @@ function App() {
 
   return (
     <main className="shell">
+      <header className="project-header">
+        <p className="project-pill">Projeto Microfrontends</p>
+      </header>
+
       <header className="hero">
-        <p className="kicker">React + Microfrontends</p>
+        <p className="kicker">Host Shell</p>
         <h1>Portal do cliente</h1>
         <p>
           O host centraliza os sistemas. Um MFE cadastra o onboard e outro
-          renderiza as telas liberadas para o cliente.
+          renderiza as telas liberadas para o cliente. Agora tambem com o modulo
+          financeiro.
         </p>
 
         <nav className="tabs">
