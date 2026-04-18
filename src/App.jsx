@@ -1,4 +1,9 @@
-import { Component, Suspense, lazy, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useState } from "react";
+import {
+  DEFAULT_SYSTEM,
+  REMOTE_DEFINITIONS,
+  getRemoteDiagnostics,
+} from "./remotes";
 
 function delay(ms) {
   return new Promise((resolve) => {
@@ -35,20 +40,18 @@ class RemoteErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      const onboardUrl =
-        import.meta.env.VITE_REMOTE_ONBOARD_URL ||
-        "http://localhost:5171/assets/remoteEntry.js";
-      const acessoUrl =
-        import.meta.env.VITE_REMOTE_ACESSO_URL ||
-        "http://localhost:5172/assets/remoteEntry.js";
+      const diagnostics = getRemoteDiagnostics(import.meta.env);
 
       return (
         <div>
           <p>Falha ao carregar microfrontend remoto.</p>
           <p>Verifique se estas URLs respondem 200 com JavaScript:</p>
           <ul>
-            <li>{onboardUrl}</li>
-            <li>{acessoUrl}</li>
+            {diagnostics.map((item) => (
+              <li key={item.key}>
+                {item.label}: {item.expectedUrl} ({item.source})
+              </li>
+            ))}
           </ul>
           <button type="button" onClick={() => window.location.reload()}>
             Recarregar pagina
@@ -61,15 +64,67 @@ class RemoteErrorBoundary extends Component {
   }
 }
 
-const OnboardApp = lazy(() =>
-  retryRemoteImport(() => import("mfeOnboard/App")),
+const REMOTE_LOADERS_BY_KEY = {
+  onboard: () => import("mfeOnboard/App"),
+  acesso: () => import("mfeAcesso/App"),
+};
+
+const COMPONENT_BY_SYSTEM = Object.fromEntries(
+  REMOTE_DEFINITIONS.map((system) => {
+    const loader = REMOTE_LOADERS_BY_KEY[system.key];
+    const component = loader
+      ? lazy(() => retryRemoteImport(loader))
+      : () => <p>Remote nao registrado para {system.key}.</p>;
+    return [system.key, component];
+  }),
 );
-const AcessoApp = lazy(() => retryRemoteImport(() => import("mfeAcesso/App")));
+
+const ONBOARD_COMPONENT = COMPONENT_BY_SYSTEM[DEFAULT_SYSTEM.key];
+
+const SYSTEM_BY_ROUTE = Object.fromEntries(
+  REMOTE_DEFINITIONS.map((system) => [system.route, system]),
+);
+
+const SYSTEM_BY_KEY = Object.fromEntries(
+  REMOTE_DEFINITIONS.map((system) => [system.key, system]),
+);
+
+function normalizePathname(pathname) {
+  if (pathname.endsWith("/") && pathname !== "/") {
+    return pathname.slice(0, -1);
+  }
+  return pathname;
+}
+
+function getSystemFromPath(pathname) {
+  const sanitizedPath = normalizePathname(pathname);
+  return SYSTEM_BY_ROUTE[sanitizedPath] || DEFAULT_SYSTEM;
+}
 
 function App() {
-  const [active, setActive] = useState("onboard");
+  const [active, setActive] = useState(
+    () => getSystemFromPath(window.location.pathname).key,
+  );
 
-  const isOnboard = active === "onboard";
+  useEffect(() => {
+    function onPopState() {
+      setActive(getSystemFromPath(window.location.pathname).key);
+    }
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  function onSelectSystem(system) {
+    if (normalizePathname(window.location.pathname) !== system.route) {
+      window.history.pushState({}, "", system.route);
+    }
+    setActive(system.key);
+  }
+
+  const activeSystem = SYSTEM_BY_KEY[active] || DEFAULT_SYSTEM;
+  const ActiveComponent =
+    COMPONENT_BY_SYSTEM[activeSystem.key] || ONBOARD_COMPONENT;
 
   return (
     <main className="shell">
@@ -82,27 +137,23 @@ function App() {
         </p>
 
         <nav className="tabs">
-          <button
-            type="button"
-            className={isOnboard ? "is-active" : ""}
-            onClick={() => setActive("onboard")}
-          >
-            Sistema de onboard
-          </button>
-          <button
-            type="button"
-            className={!isOnboard ? "is-active" : ""}
-            onClick={() => setActive("acesso")}
-          >
-            Sistema de acesso
-          </button>
+          {REMOTE_DEFINITIONS.map((system) => (
+            <button
+              key={system.key}
+              type="button"
+              className={active === system.key ? "is-active" : ""}
+              onClick={() => onSelectSystem(system)}
+            >
+              {system.label}
+            </button>
+          ))}
         </nav>
       </header>
 
       <section className="panel">
         <RemoteErrorBoundary>
           <Suspense fallback={<p>Carregando microfrontend...</p>}>
-            {isOnboard ? <OnboardApp /> : <AcessoApp />}
+            <ActiveComponent />
           </Suspense>
         </RemoteErrorBoundary>
       </section>

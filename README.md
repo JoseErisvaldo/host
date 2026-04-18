@@ -7,6 +7,14 @@ Este projeto e o shell principal do ecossistema de microfrontends.
 1. O host e publicado em um projeto Vercel.
 2. Cada remote (mfe-onboard e mfe-acesso) e publicado em projetos Vercel separados.
 3. O host aponta para os remotes por URL completa do remoteEntry.js.
+4. A navegacao do host e por rotas (ex: /onboard e /acesso).
+
+## Rotas do host
+
+- /onboard
+- /acesso
+
+O arquivo [vercel.json](vercel.json) ja inclui rewrite para SPA e evita 404 ao atualizar uma rota direto no navegador.
 
 ## Variaveis de ambiente do host
 
@@ -16,6 +24,13 @@ Variaveis usadas no host:
 
 - VITE_REMOTE_ONBOARD_URL
 - VITE_REMOTE_ACESSO_URL
+
+O host aceita dois formatos para cada variavel:
+
+- URL base do remote (exemplo: https://mfe-onboard.seu-dominio.com)
+- URL completa do arquivo (exemplo: https://mfe-onboard.seu-dominio.com/assets/remoteEntry.js)
+
+Se vier URL base, o host completa automaticamente para /assets/remoteEntry.js.
 
 Exemplo:
 
@@ -65,3 +80,7 @@ Para adicionar outro MFE depois:
 6. Criar lazy import e rota/aba no host.
 
 Assim voce adiciona sistemas sem reestruturar os MFEs existentes.
+
+## Observacao importante para producao (Vercel)
+
+No deploy da Vercel, as envs dos remotes sao obrigatorias. Se faltar alguma, o build do host falha com mensagem explicando quais chaves faltam.

@@ -1,37 +1,25 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import federation from "@originjs/vite-plugin-federation";
-
-function normalizeRemoteUrl(value) {
-  if (!value) {
-    return value;
-  }
-
-  const normalized = value.trim().replace(/\/$/, "");
-  return normalized.endsWith(".js")
-    ? normalized
-    : `${normalized}/assets/remoteEntry.js`;
-}
+import {
+  buildFederationRemotes,
+  getMissingRemoteEnvKeys,
+} from "./src/remotes.js";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-
-  const remoteOnboard = normalizeRemoteUrl(env.VITE_REMOTE_ONBOARD_URL);
-  const remoteAcesso = normalizeRemoteUrl(env.VITE_REMOTE_ACESSO_URL);
+  const remotes = buildFederationRemotes(env);
 
   const isVercelBuild = process.env.VERCEL === "1";
+  const missingRemoteEnvKeys = getMissingRemoteEnvKeys(env);
 
-  if (isVercelBuild && (!remoteOnboard || !remoteAcesso)) {
+  if (isVercelBuild && missingRemoteEnvKeys.length > 0) {
     throw new Error(
-      "Defina VITE_REMOTE_ONBOARD_URL e VITE_REMOTE_ACESSO_URL no build de producao do host.",
+      `Defina as variaveis de ambiente obrigatorias no host: ${missingRemoteEnvKeys.join(
+        ", ",
+      )}.`,
     );
   }
-
-  const remotes = {
-    mfeOnboard:
-      remoteOnboard || "http://localhost:5171/assets/remoteEntry.js",
-    mfeAcesso: remoteAcesso || "http://localhost:5172/assets/remoteEntry.js",
-  };
 
   return {
     plugins: [
