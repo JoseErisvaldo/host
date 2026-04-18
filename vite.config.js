@@ -3,12 +3,8 @@ import react from "@vitejs/plugin-react";
 import federation from "@originjs/vite-plugin-federation";
 
 export default defineConfig(() => {
-  const remoteOnboard =
-    process.env.VITE_REMOTE_ONBOARD_URL ||
-    "http://localhost:5171/assets/remoteEntry.js";
-  const remoteAcesso =
-    process.env.VITE_REMOTE_ACESSO_URL ||
-    "http://localhost:5172/assets/remoteEntry.js";
+  const remoteOnboard = process.env.VITE_REMOTE_ONBOARD_URL;
+  const remoteAcesso = process.env.VITE_REMOTE_ACESSO_URL;
 
   return {
     plugins: [
